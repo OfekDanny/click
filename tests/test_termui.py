@@ -988,3 +988,45 @@ def test_flag_value_prompt(
         assert result.output == expected_output
         assert not result.stderr
         assert result.exit_code == 0 if expected not in (REPEAT, INVALID) else 1
+
+
+def test_open_url_windows_locate_quotes_path_with_spaces(monkeypatch):
+    """Paths with spaces are quoted when passed to explorer /select."""
+    calls = []
+
+    def fake_call(args):
+        calls.append(args)
+        return 0
+
+    monkeypatch.setattr(click._termui_impl, "WIN", True)
+    monkeypatch.setattr(click._termui_impl, "CYGWIN", False)
+    monkeypatch.setattr("subprocess.call", fake_call)
+
+    click._termui_impl.open_url(
+        r"C:\Users\Public\click demo\file.txt", locate=True
+    )
+
+    assert calls == [
+        ["explorer", r'/select,"C:\Users\Public\click demo\file.txt"']
+    ]
+
+
+def test_open_url_windows_locate_escapes_embedded_quotes(monkeypatch):
+    """Embedded double-quotes in the path are escaped as \"\"."""
+    calls = []
+
+    def fake_call(args):
+        calls.append(args)
+        return 0
+
+    monkeypatch.setattr(click._termui_impl, "WIN", True)
+    monkeypatch.setattr(click._termui_impl, "CYGWIN", False)
+    monkeypatch.setattr("subprocess.call", fake_call)
+
+    click._termui_impl.open_url(
+        r'C:\Users\Public\say "hello"\file.txt', locate=True
+    )
+
+    assert calls == [
+        ["explorer", r'/select,"C:\Users\Public\say ""hello""\file.txt"']
+    ]

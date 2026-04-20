@@ -5,6 +5,9 @@ Version 8.3.3
 
 Released 2026-04-20
 
+-   Quote the ``/select,`` path passed to Explorer in ``launch(locate=True)``
+    on Windows so that paths containing spaces are handled correctly.
+    :issue:`2994`
 -   Use :func:`shlex.split` to split pager and editor commands into ``argv``
     lists for :class:`subprocess.Popen`, removing ``shell=True``.
     :issue:`1026` :pr:`1477` :pr:`2775`
